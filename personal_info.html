@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Information Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .icon {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        input:disabled {
+            background-color: #f3f4f6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div class="p-2 sm:p-4 md:p-6">
+        <div class="max-w-5xl mx-auto bg-white rounded-lg sm:rounded-2xl shadow-xl sm:shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-4 sm:p-6 lg:p-8">
+                <div class="flex items-start sm:items-center justify-between gap-3">
+                    <div class="flex-1 min-w-0">
+                        <h1 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold mb-1 sm:mb-2">Personal Info Manager</h1>
+                        <p class="text-blue-100 text-xs sm:text-sm md:text-base">Securely store and manage your details</p>
+                    </div>
+                    <svg class="icon w-10 h-10 sm:w-12 sm:h-12 lg:w-16 lg:h-16 opacity-80 flex-shrink-0" viewBox="0 0 24 24">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <div id="lastSaved" class="mt-3 text-xs sm:text-sm text-blue-100" style="display: none;"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="p-3 sm:p-4 md:p-6 bg-gray-50 border-b grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3">
+                <button onclick="saveData()" class="flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-xs sm:text-sm md:text-base">
+                    <svg class="icon w-3 h-3 sm:w-4 sm:h-4" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                    Save
+                </button>
+                <button onclick="downloadTXT()" class="flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition text-xs sm:text-sm md:text-base">
+                    <svg class="icon w-3 h-3 sm:w-4 sm:h-4" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    TXT
+                </button>
+                <label class="flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition cursor-pointer text-xs sm:text-sm md:text-base">
+                    <svg class="icon w-3 h-3 sm:w-4 sm:h-4" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Upload
+                    <input type="file" accept=".json" onchange="uploadFile(event)" class="hidden">
+                </label>
+                <button onclick="toggleSensitive()" class="flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition text-xs sm:text-sm md:text-base col-span-1">
+                    <svg id="eyeIcon" class="icon w-3 h-3 sm:w-4 sm:h-4" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span id="eyeText">Show</span>
+                </button>
+                <button onclick="clearAll()" class="flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-xs sm:text-sm md:text-base col-span-1">
+                    <svg class="icon w-3 h-3 sm:w-4 sm:h-4" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Clear
+                </button>
+            </div>
+
+            <!-- Form -->
+            <div class="p-4 sm:p-6 md:p-8">
+                <form id="personalInfoForm">
+                    <!-- Personal Details -->
+                    <div class="mb-6 sm:mb-8">
+                        <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
+                            <svg class="icon w-5 h-5 sm:w-6 sm:h-6 text-blue-600" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            Personal Details
+                        </h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                            <input type="text" name="fullName" placeholder="Full Name *" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="date" name="dateOfBirth" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <select name="gender" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <select name="bloodGroup" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                                <option value="">Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="mb-6 sm:mb-8">
+                        <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
+                            <svg class="icon w-5 h-5 sm:w-6 sm:h-6 text-green-600" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                            Contact Information
+                        </h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                            <input type="email" name="email" placeholder="Email Address *" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="tel" name="mobileNo" placeholder="Mobile Number *" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="text" name="address" placeholder="Street Address" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:col-span-2 text-sm sm:text-base">
+                            <input type="text" name="city" placeholder="City" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="text" name="state" placeholder="State/Province" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="text" name="zipCode" placeholder="ZIP/Postal Code" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="text" name="country" placeholder="Country" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                        </div>
+                    </div>
+
+                    <!-- Identification Documents -->
+                    <div class="mb-6 sm:mb-8">
+                        <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
+                            <svg class="icon w-5 h-5 sm:w-6 sm:h-6 text-purple-600" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                            Identification Documents
+                        </h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                            <input type="password" name="drivingLicense" placeholder="Driving License Number" class="sensitive-field px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="password" name="passport" placeholder="Passport Number" class="sensitive-field px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="password" name="aadharCard" placeholder="Aadhar Card Number" class="sensitive-field px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="password" name="panCard" placeholder="PAN Card Number" class="sensitive-field px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="password" name="voterID" placeholder="Voter ID Number" class="sensitive-field px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                        </div>
+                    </div>
+
+                    <!-- Professional Details -->
+                    <div class="mb-6 sm:mb-8">
+                        <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
+                            <svg class="icon w-5 h-5 sm:w-6 sm:h-6 text-orange-600" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                            Professional Details
+                        </h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                            <input type="text" name="occupation" placeholder="Occupation" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="text" name="company" placeholder="Company Name" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                        </div>
+                    </div>
+
+                    <!-- Emergency Contact -->
+                    <div class="mb-6 sm:mb-8">
+                        <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
+                            <svg class="icon w-5 h-5 sm:w-6 sm:h-6 text-red-600" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                            Emergency Contact
+                        </h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                            <input type="text" name="emergencyName" placeholder="Emergency Contact Name" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="text" name="emergencyRelation" placeholder="Relationship" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                            <input type="tel" name="emergencyPhone" placeholder="Emergency Phone Number" class="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base">
+                        </div>
+                    </div>
+
+                    <!-- Additional Notes -->
+                    <div class="mb-6 sm:mb-8">
+                        <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mb-3 sm:mb-4">Additional Notes</h2>
+                        <textarea name="notes" placeholder="Any additional information..." rows="4" class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"></textarea>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="bg-gray-50 p-4 sm:p-6 text-center text-gray-600 text-xs sm:text-sm border-t">
+                <svg class="icon w-3 h-3 sm:w-4 sm:h-4 inline mr-2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                Your data is stored securely in your browser. Use the Save button to persist your information.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let showSensitiveData = false;
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', loadData);
+
+        function getFormData() {
+            const form = document.getElementById('personalInfoForm');
+            const formData = new FormData(form);
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            return data;
+        }
+
+        function setFormData(data) {
+            const form = document.getElementById('personalInfoForm');
+            Object.keys(data).forEach(key => {
+                const element = form.elements[key];
+                if (element) {
+                    element.value = data[key] || '';
+                }
+            });
+        }
+
+        function saveData() {
+            const data = getFormData();
+            const saveObject = {
+                formData: data,
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem('personal-info', JSON.stringify(saveObject));
+            updateLastSaved(saveObject.timestamp);
+            alert('✓ Information saved successfully!');
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('personal-info');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    setFormData(data.formData);
+                    updateLastSaved(data.timestamp);
+                } catch (e) {
+                    console.error('Error loading data:', e);
+                }
+            }
+        }
+
+        function updateLastSaved(timestamp) {
+            const element = document.getElementById('lastSaved');
+            if (timestamp) {
+                element.textContent = 'Last saved: ' + new Date(timestamp).toLocaleString();
+                element.style.display = 'block';
+            } else {
+                element.style.display = 'none';
+            }
+        }
+
+        function downloadJSON() {
+            const data = getFormData();
+            const dataStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `personal-info-${Date.now()}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadTXT() {
+            const data = getFormData();
+            let content = 'PERSONAL INFORMATION\n';
+            content += `Generated on: ${new Date().toLocaleString()}\n`;
+            content += '='.repeat(80) + '\n\n';
+
+            const sections = [
+                { title: 'PERSONAL DETAILS', fields: ['fullName', 'dateOfBirth', 'gender', 'nationality', 'bloodGroup'] },
+                { title: 'CONTACT INFORMATION', fields: ['email', 'mobileNo', 'alternatePhone', 'address', 'city', 'state', 'zipCode', 'country'] },
+                { title: 'IDENTIFICATION DOCUMENTS', fields: ['drivingLicense', 'passport', 'aadharCard', 'panCard', 'voterID'] },
+                { title: 'PROFESSIONAL DETAILS', fields: ['occupation', 'company', 'employeeID'] },
+                { title: 'EMERGENCY CONTACT', fields: ['emergencyName', 'emergencyRelation', 'emergencyPhone'] }
+            ];
+
+            sections.forEach(section => {
+                content += `${section.title}\n${'-'.repeat(40)}\n`;
+                section.fields.forEach(field => {
+                    const label = field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                    const value = data[field] || 'Not provided';
+                    content += `${label}: ${value}\n`;
+                });
+                content += '\n';
+            });
+
+            if (data.notes) {
+                content += `ADDITIONAL NOTES\n${'-'.repeat(40)}\n${data.notes}\n`;
+            }
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `personal-info-${Date.now()}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function uploadFile(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        setFormData(data);
+                        alert('✓ File uploaded successfully!');
+                    } catch (error) {
+                        alert('Error reading file. Please upload a valid JSON file.');
+                    }
+                };
+                reader.readAsText(file);
+            }
+            event.target.value = '';
+        }
+
+        function toggleSensitive() {
+            showSensitiveData = !showSensitiveData;
+            const sensitiveFields = document.querySelectorAll('.sensitive-field');
+            const eyeIcon = document.getElementById('eyeIcon');
+            const eyeText = document.getElementById('eyeText');
+
+            sensitiveFields.forEach(field => {
+                field.type = showSensitiveData ? 'text' : 'password';
+            });
+
+            if (showSensitiveData) {
+                eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+                eyeText.textContent = 'Hide';
+            } else {
+                eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+                eyeText.textContent = 'Show';
+            }
+        }
+
+        function clearAll() {
+                document.getElementById('personalInfoForm').reset();
+                localStorage.removeItem('personal-info');
+                updateLastSaved(null);
+                alert('✓ All data cleared successfully!');
+            }
+    </script>
+</body>
+</html>
